@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Psychologie – procvičování</title>
+<script>
+(function(){try{var p=localStorage.getItem('psy-theme')||'system';
+var d=p==='dark'||(p==='system'&&!matchMedia('(prefers-color-scheme: light)').matches);
+document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();
+</script>
+<style>
+:root{
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,Menlo,monospace;
+  --bg:#0b0c0d;--surface:#131415;--surface-2:#1a1b1d;--surface-3:#232426;
+  --line:#26272a;--line-2:#36383c;
+  --text:#ececed;--text-2:#b0b2b6;--text-3:#8a8d93;
+  --accent:#f2f2f3;--accent-fg:#0b0c0d;--accent-weak:rgb(255 255 255/.1);
+  --good:#4cc38a;--warn:#f0a23b;--bad:#f47474;
+  --good-weak:rgb(76 195 138/.15);--warn-weak:rgb(240 162 59/.14);--bad-weak:rgb(244 116 116/.14);
+  --r:12px;--r-sm:10px;--ease:cubic-bezier(.22,1,.36,1);color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg:#f3f4f5;--surface:#fff;--surface-2:#f6f7f8;--surface-3:#eceeef;
+  --line:#e1e3e5;--line-2:#cfd2d5;
+  --text:#141517;--text-2:#484b50;--text-3:#62666c;
+  --accent:#17181a;--accent-fg:#fff;--accent-weak:rgb(20 21 23/.08);
+  --good:#1b7f4f;--warn:#a8610a;--bad:#c23b3b;
+  --good-weak:rgb(27 127 79/.11);--warn-weak:rgb(168 97 10/.1);--bad-weak:rgb(194 59 59/.09);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:1.6rem;line-height:1.2}h2{font-size:1.05rem}
+p{margin:0}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.muted{color:var(--text-2)}.faint{color:var(--text-3)}.small{font-size:.8125rem}.num{font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:.5rem}.wrap{flex-wrap:wrap}.sp{flex:1}
+.hidden{display:none!important}
+
+.topbar{position:sticky;top:0;z-index:20;height:54px;display:flex;align-items:center;gap:.75rem;padding:0 1rem;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;letter-spacing:-.02em;background:none;border:0;cursor:pointer;padding:.3rem .2rem;white-space:nowrap}
+.brand i{width:22px;height:22px;border-radius:6px;background:var(--accent);position:relative;flex:none}
+.brand i::after{content:"Ψ";position:absolute;inset:0;display:grid;place-items:center;color:var(--accent-fg);font-style:normal;font-size:14px;font-weight:700}
+.tb-prog{display:flex;align-items:center;gap:.7rem;font-size:.8125rem;color:var(--text-2);flex:1;justify-content:flex-end}
+.tb-prog .meter{width:clamp(70px,22vw,220px)}
+.content{padding:1.5rem 1rem 5rem;width:100%;max-width:820px;margin:0 auto;animation:fadein .3s var(--ease)}
+@keyframes fadein{from{opacity:0;translate:0 6px}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;height:38px;padding:0 1rem;font-weight:600;font-size:.9rem;color:var(--text);background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+.btn:hover:not(:disabled){background:var(--surface-3)}.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.btn.primary:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 86%,var(--bg))}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text-2)}.btn.ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn.lg{height:44px;padding:0 1.3rem;font-size:.95rem}
+.btn.sm{height:30px;padding:0 .7rem;font-size:.8rem}
+.seg{display:inline-flex;padding:2px;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm)}
+.seg button{font-size:.85rem;font-weight:550;border:0;background:transparent;color:var(--text-2);height:30px;padding:0 .8rem;border-radius:8px;cursor:pointer}
+.seg button:hover{color:var(--text)}.seg button.on{background:var(--surface-3);color:var(--text);box-shadow:0 0 0 1px var(--line-2)}
+.kbd{font-family:var(--mono);font-size:.72rem;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:0 .35rem;color:var(--text-2);background:var(--surface-2);min-width:1.4rem;text-align:center;display:inline-block}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 .55rem;font-size:.75rem;font-weight:600;border-radius:99px;color:var(--text-2);background:var(--surface-3);white-space:nowrap}
+.badge.good{color:var(--good);background:var(--good-weak)}.badge.bad{color:var(--bad);background:var(--bad-weak)}
+.meter{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden}.meter>div{height:100%;background:var(--accent);border-radius:99px;transition:width .4s var(--ease)}
+.meter.good>div{background:var(--good)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.hero{margin-bottom:1.4rem}.hero p{margin-top:.35rem;color:var(--text-2);max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.4rem}
+.stat{padding:.8rem 1rem}.stat b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.stat span{font-size:.8rem;color:var(--text-3)}
+
+.blok{margin-bottom:1rem;overflow:hidden}
+.blok-h{display:flex;align-items:center;gap:.6rem;padding:.75rem 1rem;border-bottom:1px solid var(--line)}
+.topic{display:grid;grid-template-columns:22px 1fr 90px;align-items:center;gap:.8rem;padding:.6rem 1rem;cursor:pointer;border-bottom:1px solid var(--line);user-select:none}
+.topic:last-child{border-bottom:0}
+.topic:hover{background:var(--surface-2)}
+.check{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);display:grid;place-items:center;transition:background .15s}
+.topic[aria-checked=true] .check{background:var(--accent);border-color:transparent}
+.check svg{width:13px;height:13px;stroke:var(--accent-fg);stroke-width:3;fill:none;opacity:0}
+.topic[aria-checked=true] .check svg{opacity:1}
+.topic .t-name{font-weight:550}.topic .t-sub{font-size:.78rem;color:var(--text-3)}
+.topic .t-prog{display:flex;flex-direction:column;gap:.25rem;align-items:flex-end;font-size:.75rem;color:var(--text-3)}
+.topic .t-prog .meter{width:100%}
+
+.setup{padding:1rem;display:grid;gap:.9rem;margin-bottom:1rem}
+.setup .row{justify-content:space-between}
+.setup label{font-size:.85rem;color:var(--text-2);font-weight:550}
+
+.q-card{padding:1.4rem 1.3rem}
+.q-meta{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem;font-size:.8rem;color:var(--text-3)}
+.q-text{font-size:1.2rem;font-weight:620;line-height:1.4;letter-spacing:-.01em;margin-bottom:1.2rem;text-wrap:pretty}
+.opts{display:grid;gap:.55rem}
+.opt{display:flex;align-items:flex-start;gap:.8rem;text-align:left;width:100%;padding:.8rem .9rem;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--line-2);cursor:pointer;font-size:.97rem;line-height:1.4;transition:background .15s,border-color .15s}
+.opt:hover:not(:disabled){background:var(--surface-3);border-color:var(--text-3)}
+.opt:disabled{cursor:default}
+.opt .L{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:.82rem;background:var(--surface-3);border:1px solid var(--line-2);color:var(--text-2)}
+.opt .T{padding-top:2px}
+.opt.right{background:var(--good-weak);border-color:var(--good)}
+.opt.right .L{background:var(--good);color:#fff;border-color:transparent}
+.opt.wrong{background:var(--bad-weak);border-color:var(--bad)}
+.opt.wrong .L{background:var(--bad);color:#fff;border-color:transparent}
+.opt.dim{opacity:.55}
+.fb{margin-top:1rem;padding:.85rem 1rem;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface-2);animation:fadein .25s var(--ease)}
+.fb b{display:block;margin-bottom:.2rem}
+.fb.ok b{color:var(--good)}.fb.no b{color:var(--bad)}
+.q-actions{display:flex;align-items:center;gap:.6rem;margin-top:1rem;justify-content:flex-end}
+.hint{font-size:.78rem;color:var(--text-3)}
+
+.result-top{padding:1.5rem 1.3rem;text-align:center}
+.big{font-size:3rem;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.review{margin-top:1rem}
+.rv{padding:.9rem 1rem;border-bottom:1px solid var(--line)}.rv:last-child{border-bottom:0}
+.rv .rq{font-weight:600;margin-bottom:.35rem}
+.rv .ra{font-size:.88rem;display:flex;gap:.4rem;align-items:baseline}
+.rv .ra.ok{color:var(--good)}.rv .ra.no{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+.rv .re{font-size:.82rem;color:var(--text-3);margin-top:.3rem}
+.empty{padding:2rem 1rem;text-align:center;color:var(--text-2)}
+footer{max-width:820px;margin:0 auto;padding:0 1rem 2rem;font-size:.75rem;color:var(--text-3);text-align:center}
+
+@media (max-width:560px){
+  h1{font-size:1.35rem}
+  .stats{gap:.4rem}.stat{padding:.6rem .7rem}.stat b{font-size:1.1rem}
+  .topic{grid-template-columns:22px 1fr 60px;gap:.6rem}
+  .q-card{padding:1.1rem 1rem}.q-text{font-size:1.08rem}
+  .hint,.kbd{display:none}
+  .setup .row{flex-direction:column;align-items:stretch}
+  .seg{width:100%}.seg button{flex:1}
+  .brand span{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="brand" id="home-btn" title="Domů"><i></i><span>Psychologie</span></button>
+  <div class="tb-prog hidden" id="tb-prog"><span class="num" id="tb-count"></span><div class="meter"><div id="tb-bar" style="width:0"></div></div></div>
+  <div class="sp" id="tb-sp"></div>
+  <button class="btn ghost sm" id="theme-btn" title="Přepnout motiv"></button>
+</header>
+<main class="content" id="content"></main>
+<footer>Otázky vychází z referátů a studijního materiálu ke kurzu ZSV 2026/2027. Pokrok se ukládá jen v tomto prohlížeči.</footer>
+
+<script>
+// Otázky k referátům z psychologie (1. C, ZSV 2026/2027).
+// Formát: [téma, otázka, [správná, špatná, špatná, špatná], vysvětlení]
+// Správná odpověď je vždy první, pořadí se při zobrazení zamíchá.
+
+const TOPICS = [
+  {id:1,  blok:1, name:"Psychologie v antice"},
+  {id:2,  blok:1, name:"Středověká psychologie a vliv náboženství"},
+  {id:3,  blok:1, name:"Základy moderního myšlení"},
+  {id:4,  blok:1, name:"Vznik moderní psychologie"},
+  {id:5,  blok:1, name:"Behaviorismus"},
+  {id:6,  blok:1, name:"Psychoanalýza"},
+  {id:7,  blok:1, name:"Humanistická psychologie"},
+  {id:8,  blok:1, name:"Současná psychologie"},
+  {id:9,  blok:2, name:"Prenatální období a porod"},
+  {id:10, blok:2, name:"Kojenecký věk"},
+  {id:11, blok:2, name:"Batolecí věk"},
+  {id:12, blok:2, name:"Předškolní věk"},
+  {id:13, blok:2, name:"Mladší školní věk"},
+];
+const BLOKY = {1:"I. Vývoj psychologie jako vědy", 2:"II. Vývojová psychologie"};
+
+const Q = [
+// ---- Psychologie v antice ----
+[1,"Z jakých řeckých slov vznikl název „psychologie“?",["psyché (duše) a logos (věda, nauka)","psyché (mysl) a pathos (utrpení)","psyché (dech) a ethos (mrav)","physis (příroda) a logos (slovo)"],"Psychologie = nauka o duši: psyché (duše) + logos (věda)."],
+[1,"Jak byla psychologie chápána v antice?",["Jako nauka o duši","Jako experimentální věda o chování","Jako lékařský obor o činnosti mozku","Jako nauka o výkladu snů"],"Antika psychologii chápala jako nauku o duši, nebyla to samostatná věda."],
+[1,"Čemu byla psychologie v antice podřízena?",["Etice – důležitější bylo, jak být lepším občanem","Astronomii – duše se odvozovala od hvězd","Matematice – duši popisovaly čísla","Rétorice – šlo hlavně o umění přesvědčit"],"Psychologie byla podřízena etice; šlo hlavně o to, jak správně žít a být dobrým občanem."],
+[1,"Co tvrdili encefalocentristé?",["Že středem duše je mozek","Že středem duše je srdce","Že duše sídlí v krvi","Že duše nemá v těle žádné sídlo"],"Encefalocentristé kladli duši do mozku, kardiocentristé do srdce."],
+[1,"Kdo je autorem výroku „Vím, že nic nevím“?",["Sókratés","Platón","Aristotelés","Hippokratés"],"Sókratés tvrdil, že skutečná moudrost vychází z pochopení vlastních omezení."],
+[1,"V čem spočívá sokratovská metoda?",["Cílené otázky, díky nimž člověk sám dojde k pravdě","Pozorování přírody a zapisování výsledků pokusů","Rozbor snů, vzpomínek a volných asociací","Opakované memorování pouček od učitele"],"Cílené tázání – člověk si pravdu uvědomí zevnitř. Je to předchůdce koučování a psychoterapie."],
+[1,"Jak skončil Sókratés?",["Byl odsouzen k vypití jedu z bolehlavu","Zemřel ve vyhnanství na ostrově","Padl v bitvě za Athény","Zemřel přirozeně jako uznávaný učitel"],"Za své názory byl po soudu odsouzen k vypití vývaru z bolehlavu."],
+[1,"Který antický myslitel je považován za zakladatele nauky o temperamentu?",["Hippokratés","Sókratés","Platón","Seneca"],"Hippokratés – zakladatel moderní medicíny a nauky o temperamentu."],
+[1,"Které čtyři tělesné šťávy rozlišovala hippokratovská teorie?",["Krev, hlen, žlutou a černou žluč","Krev, lymfu, vodu a žluč","Krev, slinu, pot a hlen","Krev, mízu, žaludeční šťávu a žluč"],"Převaha jedné ze šťáv (krev, hlen, žlutá a černá žluč) měla souviset s temperamentem."],
+[1,"Které jsou čtyři klasické temperamenty?",["Sangvinik, flegmatik, cholerik, melancholik","Introvert, extrovert, ambivert, neurotik","Racionalista, empirik, stoik, epikurejec","Optimista, pesimista, realista, idealista"],"Čtyři temperamenty: sangvinický, flegmatický, cholerický a melancholický."],
+[1,"Se kterým etickým principem je spojováno Hippokratovo jméno?",["„Pomáhat – nebo alespoň neškodit“","„Měj odvahu používat vlastní rozum“","„Poznej sám sebe“","„Myslím, tedy jsem“"],"Hippokratés je spojován se základními etickými principy medicíny."],
+[1,"Jak se ve skutečnosti jmenoval Platón?",["Aristoklés","Aristotelés","Sókratés","Perikles"],"Platón je pseudonym, pravé jméno bylo Aristoklés."],
+[1,"Kterou instituci založil Platón?",["Athénskou Akademii","Lyceum v Athénách","Lékařskou školu na ostrově Kós","Alexandrijskou knihovnu"],"Platón založil athénskou Akademii."],
+[1,"Které tři složky duše rozlišoval Platón?",["Rozumovou, vznětlivou a žádostivou","Vegetativní, senzitivní a rozumovou","Id, ego a superego","Vědomí, předvědomí a nevědomí"],"Platón: rozumová (hlava), vznětlivá (srdce/hruď), žádostivá (břicho)."],
+[1,"Kde podle Platóna sídlí žádostivá složka duše?",["V břiše","V hlavě","V srdci","V krvi"],"Žádostivá složka (tělesné potřeby a touhy) je spojována s oblastí břicha."],
+[1,"Co představuje vozataj v Platónově obrazu vozataje a dvou koní?",["Rozum","Odvahu a ctižádost","Žádostivost","Tělo"],"Vozataj = rozum, ušlechtilý kůň = odvaha, neposlušný kůň = žádostivost (dialog Faidros)."],
+[1,"Které tři stupně duše rozlišoval Aristotelés?",["Vegetativní, senzitivní a rozumovou","Rozumovou, vznětlivou a žádostivou","Tělesnou, duševní a duchovní","Vědomou, předvědomou a nevědomou"],"Rostliny mají vegetativní duši, živočichové i senzitivní, člověk navíc rozumovou."],
+[1,"Jak se jmenuje Aristotelovo první ucelené dílo o duši?",["Peri psyches (O duši)","Ústava (Politeia)","Faidros (O kráse)","Vyznání (Confessiones)"],"Peri psyches, latinsky De anima. Ústava a Faidros jsou dialogy Platóna."],
+[1,"Čím se Aristotelovo pojetí duše lišilo od Platónova?",["Duši chápal jako neoddělitelnou formu živého těla","Duši považoval za nesmrtelnou a oddělitelnou od těla","Duši umístil výhradně do mozku","Tvrdil, že duše vůbec neexistuje"],"Pro Aristotela tvoří duše a tělo jednotu; Platón zdůrazňoval oddělitelnost a nesmrtelnost duše."],
+[1,"Jakou funkci přisuzoval Aristotelés mozku?",["Ochlazovací – centrem vnímání bylo podle něj srdce","Řídicí – mozek byl podle něj sídlem rozumu","Žádnou – mozek považoval za zbytečný","Trávicí – mozek měl zpracovávat potravu"],"Aristotelés byl kardiocentrista: srdce bylo centrum, mozek měl tělo ochlazovat."],
+[1,"Koho vychovával Aristotelés?",["Alexandra Velikého","Platóna","Marka Aurelia","Perikla"],"Aristotelés byl žákem Platóna a učitelem Alexandra Velikého."],
+[1,"Co je podle stoiků hlavním zdrojem lidského utrpení?",["Upnutí se na věci, které nemůžeme ovlivnit","Nedostatek majetku, pohodlí a uznání","Neznalost filozofie a přírodních zákonů","Potlačování vlastních pudů a přání"],"Stoikové dělili svět na věci, které máme pod kontrolou, a na ty, které ne."],
+[1,"Pro kterou moderní terapii je stoická kognitivní teorie emocí základem?",["Kognitivně-behaviorální terapie","Klasická Freudova psychoanalýza","Franklova logoterapie","Terapie zaměřená na klienta"],"Stoici tvrdili, že emoce jsou výsledkem našeho úsudku – na tom stojí KBT."],
+[1,"Co je stoická technika „předjímání zlého“?",["Představa nejhoršího scénáře předem, aby se zmenšil strach","Večerní zpytování, co jsem dnes udělal dobře a co ne","Pohled na své problémy z velké výšky, aby vypadaly malé","Připomínání si vlastní smrtelnosti a konečnosti života"],"Předjímáním zlého se člověk připraví a zbaví se strachu z nejhoršího."],
+[1,"Co znamená stoické „memento mori“?",["Uvědomování si vlastní konečnosti","Představa sebe sama z velké výšky","Večerní reflexe nad uplynulým dnem","Odmítání všech emocí"],"Memento mori (pamatuj na smrt) pomáhá cenit si okamžiků a neřešit maličkosti."],
+[1,"Kdo v Římě rozpracoval teorii tělesných šťáv a temperamentů?",["Galénos","Seneca","Marcus Aurelius","Epikúros"],"Lékař Galénos (2. st. n. l.) – jeho autorita ovlivňovala medicínu po staletí."],
+[1,"Který z těchto myslitelů patřil k římským stoikům?",["Seneca","Galénos","Hippokratés","Avicenna"],"Římskými stoiky byli např. Seneca a Marcus Aurelius."],
+// ---- Středověká psychologie a vliv náboženství ----
+[2,"Pomocí čeho se lidé ve středověku snažili pochopit člověka?",["Pomocí náboženství, filozofie a lékařství","Pomocí laboratorních experimentů a měření","Pomocí standardizovaných psychologických testů","Pomocí pozorování mozku a nervové soustavy"],"Psychologie ve středověku neexistovala jako samostatná věda."],
+[2,"Jak byl člověk ve středověku vnímán?",["Jako bytost tvořená tělem a duší","Jako stroj řízený reflexy","Jako nepopsaná tabule","Jako soubor podmíněných reakcí"],"Duše byla chápána jako duchovní součást člověka spojená se vztahem k Bohu."],
+[2,"Jak se ve středověku nejčastěji vysvětlovaly nemoci a přírodní katastrofy?",["Nábožensky","Vědecky na základě pokusů","Působením bakterií","Nerovnováhou v mozku"],"Neznámé jevy se vysvětlovaly nábožensky, např. jako Boží trest."],
+[2,"Kdo ve středověku určoval morální pravidla a ovlivňoval vzdělávání?",["Církev","Univerzity nezávislé na církvi","Lékaři","Panovník bez vlivu církve"],"Církev určovala morální pravidla a ovlivňovala vzdělávání i společnost."],
+[2,"Kdo byl svatý Augustin?",["Křesťanský filozof a teolog (354–430)","Arabský lékař a filozof","Renesanční umělec a vynálezce","Řecký lékař a zakladatel medicíny"],"Aurelius Augustinus – představitel patristiky."],
+[2,"Která díla napsal svatý Augustin?",["Vyznání a O Boží obci","Summa Theologiae","Esej o lidském rozumu","O duši (Peri psyches)"],"Ve Vyznáních a O Boží obci psal o paměti, vůli, času a vnitřním prožívání."],
+[2,"Kterou pozdější psychologickou metodu připomíná Augustinův přístup?",["Introspekci – zkoumání vlastního nitra","Klasické podmiňování podnětů","Měření reakčního času v laboratoři","Standardizované psychologické testování"],"Augustin zkoumal vlastní nitro; měl ale hlavně náboženský a filozofický cíl."],
+[2,"Jak chápal Augustin paměť?",["Jako rozsáhlý prostor s obrazy, vědomostmi a zkušenostmi","Jako činnost srdce, které uchovává city a vzpomínky","Jako křivku, která po naučení velmi rychle klesá","Jako nepodstatnou část duše, kterou je třeba potlačit"],"Augustin popisoval paměť jako velký vnitřní prostor."],
+[2,"Co tvrdil Tomáš Akvinský o víře a rozumu?",["Že se mohou vzájemně doplňovat","Že se navzájem vylučují","Že rozum je důležitější než víra","Že víra je pouhá pověra"],"Akvinský propojoval křesťanskou víru s rozumem a filozofií."],
+[2,"Kterého antického filozofa propojoval Tomáš Akvinský s křesťanstvím?",["Aristotela","Platóna","Sókrata","Epikúra"],"Scholastika a Akvinský navazovali hlavně na Aristotelovo dílo."],
+[2,"Jak se jmenuje nejznámější spis Tomáše Akvinského?",["Summa Theologiae","Vyznání","O Boží obci","Ústava"],"Summa Theologiae je systematický souhrn křesťanské teologie a filozofie."],
+[2,"Co je scholastika?",["Propojení víry s filozofií, hlavně s Aristotelem","Raně křesťanské myšlení prvních staletí","Renesanční návrat k antické kultuře a umění","Osvícenská kritika církve a pověr"],"Scholastika (vrcholný středověk) spojovala víru s filozofií, hlavně s Aristotelem."],
+[2,"Jak se označuje rané křesťanské myšlení, k němuž patřil Augustin?",["Patristika","Scholastika","Humanismus","Empirismus"],"Patristika = myšlení církevních otců; scholastika přišla později."],
+[2,"Kdo v arabsky a persky psané tradici podrobně popsal smyslové a poznávací schopnosti?",["Avicenna (Ibn Síná)","Galénos","Roger Bacon","Tomáš Akvinský"],"Avicenna (980–1037) – jeho poznatky se do Evropy dostaly díky překladům."],
+[2,"Kdo na konci středověku zdůrazňoval význam zkušenosti a ověřování poznatků?",["Roger Bacon","Svatý Augustin","Tomáš Akvinský","Galénos"],"Roger Bacon (asi 1219–1292) – předzvěst důrazu na zkušenost."],
+[2,"Co je příkladem pozitivního vlivu náboženství ve středověku?",["Naděje a útěcha v těžkých chvílích","Pronásledování některých skupin","Strach z Božího trestu","Omezování svobodného myšlení"],"Pozitivní: útěcha, pomoc chudým a nemocným, smysl života, společenství."],
+[2,"Co je příkladem negativního vlivu náboženství ve středověku?",["Náboženská nesnášenlivost","Pomoc chudým a nemocným","Pocit společenství","Jasné životní hodnoty"],"Negativní: strach z trestu, nesnášenlivost, pronásledování, omezování svobody myšlení."],
+[2,"Kterým obdobím zhruba vymezujeme evropský středověk?",["5.–15. století","1.–5. století","15.–18. století","10.–19. století"],"Středověká Evropa – přibližně 5. až 15. století."],
+[2,"Co ve středověku pro zkoumání duševního života chybělo?",["Laboratoře, testy a experimentální metody","Univerzity a místa pro studium filozofie","Zájem o lidskou duši, vůli a emoce","Antické texty a jejich komentáře"],"O duši se přemýšlelo, ale chyběly laboratoře, standardizované testy a experimenty."],
+// ---- Základy moderního myšlení ----
+[3,"Kdy přibližně začíná novověk?",["Koncem 15. století","Koncem 10. století","Začátkem 18. století","V polovině 19. století"],"Novověk začíná koncem 15. století – rozvoj vědy, filozofie a techniky."],
+[3,"Co je renesance?",["Návrat k antické kultuře a umění","Směr zdůrazňující zkušenost jako zdroj poznání","Středověké propojení víry a rozumu","Filozofický směr 18. století"],"Renesance = „znovuzrození“ antické kultury."],
+[3,"Co zdůrazňuje humanismus?",["Člověka a jeho důstojnost","Boží trest, hřích a pokání","Pozorovatelné chování","Nevědomé pudy a sny"],"Humanismus staví do středu člověka a jeho hodnotu."],
+[3,"Kdo byl Leonardo da Vinci?",["Malíř, vynálezce a vědec","Francouzský filozof a racionalista","Astronom, autor heliocentrismu","Anglický filozof a empirik"],"Leonardo spojoval umělecké a přírodovědné pozorování."],
+[3,"S čím je spojen Mikuláš Koperník?",["S heliocentrismem","Se zákony pohybu a gravitace","S výrokem „Myslím, tedy jsem“","S rozdělením státní moci"],"Koperník = heliocentrismus. Newton = gravitace."],
+[3,"S čím je spojen Isaac Newton?",["Se zákony pohybu a gravitace","S heliocentrismem","Se společenskou smlouvou","S empirismem a tabula rasa"],"Newton formuloval zákony pohybu a gravitace."],
+[3,"Na čem stojí vědecká revoluce?",["Na pozorování, pokusech a důkazech","Na autoritě církve a starých textů","Na výkladu snů a znamení","Na tradici, zvycích a pověrách"],"Vědecká revoluce = poznávání světa pozorováním, pokusem a důkazy."],
+[3,"Kdo řekl „Myslím, tedy jsem“?",["René Descartes","John Locke","Immanuel Kant","Voltaire"],"Cogito, ergo sum – i pochybování dokazuje existenci myslícího subjektu."],
+[3,"Co je racionalismus?",["Směr, podle kterého je hlavním zdrojem poznání rozum","Směr, podle kterého je hlavním zdrojem poznání zkušenost","Učení o čtyřech temperamentech","Víra v nadřazenost církve"],"Racionalismus (Descartes, Spinoza, Leibniz) staví na rozumu."],
+[3,"Co je empirismus?",["Zdrojem poznání je hlavně zkušenost a smysly","Zdrojem poznání je hlavně rozum a logika","Návrat k antické kultuře a umění","Kritika absolutní moci panovníků"],"Empirismus (Locke) zdůrazňuje zkušenost."],
+[3,"Které dvě substance rozlišoval Descartes?",["Res cogitans (mysl) a res extensa (tělo)","Logistikon (rozum) a epithymetikon (touhy)","Id (pudy) a superego (morálka)","Senzaci (smysly) a reflexi (nitro)"],"Descartův dualismus: mysl a tělo; tělo funguje do značné míry mechanicky jako stroj."],
+[3,"Jakou představu o mysli novorozence měl John Locke?",["Tabula rasa – nepopsaná tabule","Mysl je plná vrozených idejí","Mysl řídí čtyři tělesné šťávy","Mysl je totožná s mozkem"],"Locke odmítal vrozené ideje – poznatky přicházejí ze zkušenosti."],
+[3,"Které dva zdroje idejí rozlišoval Locke?",["Senzaci a reflexi","Rozum a víru","Vědomí a nevědomí","Podnět a reakci"],"Senzace = vnější smysly, reflexe = vnitřní pozorování činnosti mysli."],
+[3,"Co je podle Locka sekundární kvalita věci?",["Barva","Tvar","Pohyb","Počet"],"Sekundární kvality (barva, chuť, vůně) vznikají ve vztahu předmětu a smyslů; tvar, pohyb a počet jsou primární."],
+[3,"Jaký je hlavní rozdíl mezi Descartem a Lockem?",["Descartes zdůrazňuje rozum, Locke zkušenost","Descartes zdůrazňuje zkušenost, Locke rozum","Oba zdůrazňují víru","Descartes zkoumal paměť, Locke sny"],"Descartes = racionalismus, Locke = empirismus."],
+[3,"Do kterého století patří osvícenství?",["18. století","15. století","16. století","20. století"],"Osvícenství – důraz na rozum, vzdělání, svobodu a toleranci."],
+[3,"S čím je spojen Voltaire?",["Se svobodou projevu a tolerancí","S rozdělením státní moci na tři","Se společenskou smlouvou a lidem","S heliocentrismem a astronomií"],"Voltaire – svoboda projevu a tolerance."],
+[3,"Co prosazoval Montesquieu?",["Rozdělení státní moci","Heliocentrismus","Společenskou smlouvu","Tabula rasa"],"Montesquieu – dělba moci."],
+[3,"S čím je spojen Jean-Jacques Rousseau?",["Se společenskou smlouvou","S rozdělením státní moci","Se zákony pohybu a gravitace","S výrokem „Myslím, tedy jsem“"],"Rousseau – společenská smlouva; zdůrazňoval i přirozený vývoj dítěte."],
+[3,"Kdo vyzýval „Měj odvahu používat vlastní rozum“?",["Immanuel Kant","René Descartes","John Locke","Voltaire"],"Kant (1724–1804) – německý filozof, zabýval se svobodou, morálkou a odpovědností."],
+[3,"Který z těchto filozofů patřil k racionalistům?",["Baruch Spinoza","John Locke","Roger Bacon","William James"],"Racionalisté: Descartes, Spinoza, Leibniz. Locke byl empirik."],
+[3,"Co podle Kanta platí o poznání?",["Mysl do zkušenosti vnáší vlastní struktury","Poznání je jen pasivní otisk světa ve smyslech","Poznání pochází pouze z Božího zjevení","Poznání je vrozené, zkušenost nehraje roli"],"Kant zkoumal, jak mysl aktivně organizuje zkušenost."],
+// ---- Vznik moderní psychologie ----
+[4,"Který rok je považován za symbolický začátek vědecké psychologie?",["1879","1900","1856","1937"],"V roce 1879 založil Wundt v Lipsku první psychologickou laboratoř."],
+[4,"Kdo založil první psychologickou laboratoř na světě?",["Wilhelm Wundt","Hermann Ebbinghaus","William James","Sigmund Freud"],"Wilhelm Wundt (1832–1920) – „otec experimentální psychologie“."],
+[4,"Ve kterém městě vznikla první psychologická laboratoř?",["V Lipsku","Ve Vídni","V Berlíně","V Londýně"],"Lipsko, 1879."],
+[4,"Čím byla psychologie před 19. stoletím?",["Součástí filozofie, bez měření a důkazů","Samostatnou experimentální vědou s laboratořemi","Součástí astronomie a výpočtů pohybu hvězd","Oborem matematiky zabývajícím se čísly"],"Až v 19. století se oddělila od filozofie a přešla k experimentům a měření."],
+[4,"Co je introspekce u Wundta?",["Zkoumání vlastní vědomé zkušenosti v kontrolovaných podmínkách","Pozorování chování zvířat v kleci a měření jejich reakcí","Rozbor snů pacienta a jeho vzpomínek z dětství","Měření mozkové aktivity přístrojem během řešení úkolu"],"Šlo o standardizované pozorování vlastního prožívání, ne volné vyprávění o pocitech."],
+[4,"Čím se proslavil Hermann Ebbinghaus?",["Výzkumem paměti a zapomínání","Založením první laboratoře","Zavedením psychoanalýzy","Pokusy s podmiňováním psů"],"Ebbinghaus jako první ukázal, že i paměť a učení lze přesně měřit."],
+[4,"Co ukazuje křivka zapomínání?",["Nejvíc zapomeneme hned v prvních hodinách","Zapomínáme rovnoměrně každý den stejně","Naučené informace se vůbec nezapomínají","Zapomínat začínáme až po několika týdnech"],"Zapomínání je nejrychlejší hned po naučení, potom se zpomaluje."],
+[4,"Proč Ebbinghaus používal bezvýznamové slabiky (např. WUX, CAZ)?",["Aby vyloučil vliv dřívějších znalostí","Protože se dají lépe a rychleji vyslovit","Aby zkoumal výslovnost cizích jazyků","Protože smysluplná slova byla zakázána"],"Umělé slabiky nemají význam, takže výsledek neovlivní, co už člověk zná."],
+[4,"Co zkoumá psychofyzika?",["Vztah mezi fyzikálními podněty a pocity","Vztah mezi tělesnými šťávami a povahou","Vliv nevědomých přání na chování","Vliv sociálních sítí na pozornost"],"Psychofyzika – kolik musí podnět vzrůst, aby člověk rozdíl postřehl."],
+[4,"Kdo založil psychofyziku?",["Weber a Fechner","Wundt a Titchener","Pavlov a Watson","Maslow a Rogers"],"Weber a Fechner – Fechner se pokusil vztah podnětu a počitku popsat matematicky."],
+[4,"Co se ve vznikající psychologii měřilo v milisekundách?",["Reakční čas","Inteligence","Krevní tlak","Délka spánku"],"Měření reakčního času kvantifikovalo rychlost nervových procesů."],
+[4,"Kdo je spojován se strukturalismem?",["Edward Titchener","William James","Max Wertheimer","John B. Watson"],"Titchener, Wundtův žák – rozklad vědomí na základní prvky."],
+[4,"Čím se zabýval strukturalismus?",["Rozkladem vědomí na základní prvky","Funkcí vědomí a přizpůsobením prostředí","Pozorovatelným chováním a reflexy","Vnímáním celků a tvarů"],"Strukturalismus = z čeho se vědomí skládá."],
+[4,"Kdo je spojován s funkcionalismem?",["William James","Edward Titchener","Wilhelm Wundt","Max Wertheimer"],"William James – americký filozof a psycholog."],
+[4,"Co zkoumal funkcionalismus?",["K čemu vědomí slouží a jak pomáhá přizpůsobit se","Ze kterých prvků a pocitů se vědomí skládá","Jak vznikají podmíněné reflexy u zvířat","Jak fungují obranné mechanismy ega"],"Funkcionalismus byl inspirován Darwinovou evoluční teorií."],
+[4,"Kterou teorií byl inspirován funkcionalismus?",["Darwinovou evoluční teorií","Freudovou psychoanalýzou","Platónovou teorií idejí","Koperníkovým heliocentrismem"],"Mysl se podle funkcionalismu přizpůsobuje prostředí, podobně jako v evoluci."],
+[4,"Co tvrdí Gestalt (tvarová) psychologie?",["Celek je více než součet svých částí","Chování je výsledkem podmiňování","Osobnost tvoří id, ego a superego","Mysl je nepopsaná tabule"],"Max Wertheimer – vnímáme celky, ne jen jednotlivé počitky."],
+[4,"Kdo je spojován s Gestalt psychologií?",["Max Wertheimer","William James","Hermann Ebbinghaus","B. F. Skinner"],"Wertheimer, Köhler a Koffka – Německo, počátek 20. století."],
+[4,"Co měřil Hermann von Helmholtz?",["Rychlost nervového vzruchu","Křivku zapomínání slabik","Inteligenční kvocient dětí","Reakce psů na zvuk zvonku"],"Helmholtz ukázal, že i zdánlivě okamžité procesy mají měřitelný základ."],
+// ---- Behaviorismus ----
+[5,"Kdy vznikl behaviorismus?",["Na začátku 20. století","Ve starověkém Řecku","V době osvícenství","V 50. letech 20. století v USA"],"Behaviorismus se prosadil hlavně v 1. polovině 20. století."],
+[5,"Co zkoumá behaviorismus?",["Pozorovatelné chování a vliv prostředí","Nevědomé pudy, přání a sny","Smysl lidského života a seberealizaci","Strukturu vědomí pomocí introspekce"],"Behavioristé zkoumají jen to, co lze objektivně pozorovat a měřit."],
+[5,"Kdo zdůrazňoval vliv prostředí a pozorovatelné chování a je považován za zakladatele behaviorismu?",["John B. Watson","B. F. Skinner","Sigmund Freud","Carl Rogers"],"Watson požadoval, aby psychologie zkoumala pozorovatelné chování."],
+[5,"Kdo popsal klasické podmiňování?",["Ivan P. Pavlov","B. F. Skinner","John B. Watson","Wilhelm Wundt"],"Pavlov – pokusy se psy."],
+[5,"Kdo zkoumal operantní podmiňování?",["B. F. Skinner","Ivan P. Pavlov","Max Wertheimer","Abraham Maslow"],"Skinner – chování se mění podle svých důsledků."],
+[5,"Co je klasické podmiňování?",["Učení spojením dvou podnětů","Učení podle důsledků vlastního jednání","Učení pozorováním druhých","Učení náhlým vhledem"],"Např. zvuk zvonku se spojí s potravou a sám začne vyvolávat slinění."],
+[5,"Co je operantní podmiňování?",["Učení podle důsledků jednání","Učení spojením dvou podnětů","Vrozená reakce na podnět","Rozbor snů a vzpomínek"],"Posílení chování podporuje, trest ho tlumí."],
+[5,"Při jakém výzkumu objevil Pavlov podmiňování?",["Při výzkumu trávení u psů","Při pokusech s krysami v kleci","Při pozorování malých dětí","Při měření reakčního času"],"Pavlov byl ruský fyziolog, zkoumal trávení."],
+[5,"Čím se v Pavlovově pokusu stal zvuk zvonku po opakovaném spojení s potravou?",["Podmíněným podnětem","Nepodmíněným podnětem","Trestem","Negativním posílením"],"Původně neutrální podnět se stal podmíněným, slinění podmíněnou reakcí."],
+[5,"Co je pozitivní posilování?",["Přidání odměny po chování","Odebrání něčeho nepříjemného","Přidání nepříjemného podnětu","Odebrání něčeho příjemného"],"Příklad: pochvala podporuje další přípravu."],
+[5,"Co je negativní posilování?",["Odstranění nepříjemného podnětu","Druh trestu, který chování tlumí","Přidání odměny za chování","Úmyslné ignorování chování"],"Negativní posílení NENÍ trest – chování také posiluje."],
+[5,"Jaký účinek má trest na chování?",["Chování tlumí","Chování posiluje","Nemá na chování vliv","Mění ho v reflex"],"Trest může přidat něco nepříjemného nebo odebrat něco příjemného."],
+[5,"Po správné reakci se vypne rušivý zvuk. O jaký princip jde?",["Negativní posílení","Pozitivní posílení","Trest","Klasické podmiňování"],"Odstraní se nepříjemný podnět → chování se posílí."],
+[5,"Učitel žáka pochválí za přípravu a žák se pak připravuje víc. O jaký princip jde?",["Pozitivní posílení","Negativní posílení","Trest","Vytěsnění"],"Přidání příjemného podnětu (pochvaly) chování posiluje."],
+[5,"Co chtěl Watson ukázat pokusem s „malým Albertem“?",["Že strach lze naučit podmiňováním","Že paměť rychle slábne","Že děti mají vrozené ideje","Že sny vyjadřují nevědomá přání"],"Pokus je dnes považován za neetický (chybí ochrana dítěte a informovaný souhlas)."],
+[5,"Jak se behaviorismus využívá v terapii?",["Postupnou expozicí při léčbě fobií","Rozborem snů a vzpomínek z dětství","Hledáním smyslu života a hodnot","Volnými asociacemi na gauči"],"Behaviorální postupy: výcvik, nácvik dovedností, změna návyků, expozice."],
+[5,"Co se behaviorismu nejčastěji vytýká?",["Že málo zohledňoval myšlení a emoce","Že se příliš soustředil na nevědomí","Že vůbec nepoužíval pokusy a měření","Že odmítal vliv prostředí na člověka"],"Pozdější kognitivní psychologie rozšířila zkoumání i o vnitřní procesy."],
+[5,"Co zkoumal Skinner pod pojmem „rozvrhy posilování“?",["Kdy a jak často je chování posilováno","V jakém pořadí se vyvíjí řeč dítěte","Jak rychle zapomínáme naučené slabiky","Jak se dělí den mezi práci a odpočinek"],"Chování lze udržovat posilováním po každé správné reakci nebo jen občas."],
+// ---- Psychoanalýza ----
+[6,"Kdo je zakladatelem psychoanalýzy?",["Sigmund Freud","Carl Gustav Jung","Alfred Adler","Wilhelm Wundt"],"Rakouský lékař a neurolog Sigmund Freud."],
+[6,"Čím se psychoanalýza zabývá především?",["Nevědomím a jeho vlivem","Pozorovatelným chováním","Měřením reakčního času","Hledáním smyslu života"],"Chování podle ní ovlivňují i myšlenky a přání, které si neuvědomujeme."],
+[6,"Kde se narodil Sigmund Freud?",["Ve Freibergu (Příbor)","Ve Vídni (Rakousko)","V Lipsku (Německo)","V Londýně (Anglie)"],"Narodil se roku 1856 ve Freibergu, dnešním Příboře."],
+[6,"Které Freudovo dílo je nejznámější a vyšlo s rokem vydání 1900?",["Výklad snů","Summa Theologiae","Esej o lidském rozumu","Hledání smyslu života"],"Výklad snů – sny podle Freuda vyjadřují nevědomá přání."],
+[6,"Kde zemřel Freud?",["V Londýně (1939)","Ve Vídni (1939)","V Příboře (1900)","V Paříži (1945)"],"Freud zemřel roku 1939 v Londýně."],
+[6,"Které tři úrovně psychiky rozlišoval Freud?",["Vědomí, předvědomí a nevědomí","Id, ego a superego","Rozumovou, vznětlivou a žádostivou","Vegetativní, senzitivní a rozumovou"],"Tzv. topografický model psychiky."],
+[6,"Co patří do předvědomí?",["Co si neuvědomujeme, ale můžeme si to vybavit","Myšlenky a vjemy, které si právě uvědomujeme","Potlačená přání, která si vůbec nelze vybavit","Vrozené reflexy, které nelze ovlivnit vůlí"],"Předvědomí je mezi vědomím a nevědomím – obsah si lze vybavit."],
+[6,"Které tři složky osobnosti popsal Freud?",["Id, ego a superego","Vědomí, předvědomí a nevědomí","Tělo, duši a ducha","Rozum, vůli a city"],"Strukturální model osobnosti."],
+[6,"Co představuje id (ono)?",["Vrozené pudy a touhy","Morální zásady z výchovy","Složku hledající rovnováhu s realitou","Vědomé myšlenky a vjemy"],"Id se řídí principem slasti."],
+[6,"Co představuje ego (já)?",["Složka hledající rovnováhu s realitou","Vrozené pudy toužící po uspokojení","Zvnitřněné normy, zákazy a ideály","Nevědomé sny a potlačená přání"],"Ego se řídí principem reality."],
+[6,"Co představuje superego (nadjá)?",["Morální zásady a hodnoty z výchovy","Pudové žádosti a okamžité touhy","Vztah k realitě a jejím možnostem","Předvědomé vzpomínky a myšlenky"],"Superego = „svědomí“."],
+[6,"Student chce opsat test, ale vnitřní hlas mu říká, že podvádět se nemá. Která složka to je?",["Superego","Id","Ego","Předvědomí"],"Id chce dobrou známku snadno, superego připomíná morálku, ego hledá řešení."],
+[6,"Kterým principem se řídí id?",["Principem slasti","Principem reality","Morálním principem","Principem posilování"],"Id usiluje o okamžité uspokojení – princip slasti."],
+[6,"Co je metoda volných asociací?",["Pacient volně říká vše, co ho napadá","Terapeut pacientovi klade cílené otázky","Pacient si večer zapisuje, co udělal dobře","Pacient je postupně vystavován obávané situaci"],"Volné asociace, rozbor snů a práce s přenosem patří k metodám psychoanalýzy."],
+[6,"Co je projekce jako obranný mechanismus?",["Připisování vlastních nepřijatelných pocitů druhým","Vyloučení nepřijatelných obsahů z vědomí","Dodatečné rozumové ospravedlnění svého jednání","Návrat k dětskému chování při velkém stresu"],"Vytěsnění = vyloučení z vědomí, racionalizace = dodatečné ospravedlnění."],
+[6,"Co je vytěsnění?",["Vyloučení nepřijatelných obsahů z vědomí","Připisování vlastních pocitů druhým","Rozumové zdůvodnění chyby","Podmíněná reakce na podnět"],"Jeden z obranných mechanismů ega."],
+[6,"Čemu Freud přikládal velký význam pro vývoj osobnosti?",["Zážitkům z raného dětství","Stálosti objektu u kojence","Rovnováze tělesných šťáv","Postavení hvězd při narození"],"Výchova, vztahy s rodiči a rané zkušenosti podle něj ovlivňují osobnost i v dospělosti."],
+[6,"Co se psychoanalýze nejčastěji vytýká?",["Obtížně se vědecky ověřuje","Úplně ignoruje nevědomí","Zkoumá jen chování zvířat","Je příliš založená na měření"],"Současná psychologie řadu Freudových tvrzení nepřijímá, jeho práce je ale historicky významná."],
+[6,"Kdo rozvíjel psychodynamický směr a pracoval s pojmy kolektivní nevědomí a archetypy?",["Carl Gustav Jung","Alfred Adler","Carl Rogers","John B. Watson"],"Jung – kolektivní nevědomí; Adler – pocity méněcennosti."],
+[6,"Co zdůrazňoval Alfred Adler?",["Pocity méněcennosti a snahu o uplatnění","Kolektivní nevědomí a archetypy","Hierarchii potřeb","Klasické podmiňování"],"Adler (1870–1937) – psychodynamický přístup."],
+// ---- Humanistická psychologie ----
+[7,"Kdy a kde vznikla humanistická psychologie?",["V USA v 50. letech 20. století","V Lipsku roku 1879","Ve Vídni kolem roku 1900","V Německu na počátku 20. století"],"Vyvinula se v USA v 50. letech minulého století."],
+[7,"Na co byla humanistická psychologie reakcí?",["Na behaviorismus a psychoanalýzu","Na strukturalismus a funkcionalismus","Na středověkou scholastiku","Na Gestalt psychologii"],"Humanistická psychologie je tzv. „třetí síla“ vedle behaviorismu a psychoanalýzy."],
+[7,"Co je sebeaktualizace?",["Stávání se nejlepší verzí sebe sama","Potlačování nepříjemných vzpomínek","Učení podle důsledků vlastního chování","Uvědomění si vlastního odrazu v zrcadle"],"Klíčový pojem humanistické psychologie."],
+[7,"Čím je známý Abraham Maslow?",["Hierarchií potřeb","Klient-centrickou terapií","Logoterapií","Operantním podmiňováním"],"Maslow (1908–1970) – pyramida potřeb a sebeaktualizace."],
+[7,"Co je na vrcholu Maslowovy hierarchie potřeb?",["Seberealizace","Fyziologické potřeby","Potřeba bezpečí","Potřeba uznání"],"Od tělesných potřeb přes bezpečí, vztahy a uznání až k seberealizaci."],
+[7,"Které potřeby tvoří základ Maslowovy hierarchie?",["Fyziologické (tělesné) potřeby","Potřeba uznání a úcty","Potřeba seberealizace","Potřeba lásky a přátelství"],"Nejdřív musí být uspokojeny tělesné potřeby (jídlo, pití, spánek)."],
+[7,"Kdo je autorem terapie zaměřené na klienta (klient-centrické terapie)?",["Carl Rogers","Abraham Maslow","Viktor Frankl","Sigmund Freud"],"Carl Rogers (1902–1987)."],
+[7,"Co zdůrazňoval Carl Rogers v terapii?",["Empatii a bezpodmínečné přijetí","Rozbor snů a práci s přenosem","Systém trestů a odměn","Introspekci v laboratoři"],"Každý člověk má podle Rogerse v sobě potenciál růstu a uzdravení."],
+[7,"Jak se humanistická psychologie dívá na klienta v terapii?",["Jako na rovnocenného partnera","Jako na pacienta s diagnózou","Jako na soubor podmíněných reakcí","Jako na pasivního příjemce rad"],"Respekt v terapii – klient už není jen „pacient s diagnózou“."],
+[7,"Kdo založil logoterapii?",["Viktor Emil Frankl","Carl Rogers","Abraham Maslow","Alfred Adler"],"Frankl – rakouský psychiatr a neurolog (1905–1997)."],
+[7,"Na co je zaměřena logoterapie?",["Na hledání smyslu života","Na odstranění podmíněných reakcí","Na rozbor nevědomí","Na měření inteligence"],"Logos = smysl; člověk podle Frankla aktivně hledá smysl."],
+[7,"Kterými třemi cestami lze podle Frankla najít smysl života?",["Činem, prožitkem a postojem k utrpení","Prací, penězi, slávou a uznáním","Modlitbou, pokáním a zpovědí","Rozumem, zkušeností a vírou v Boha"],"Čin (práce, tvorba), prožitek (láska, krása), postoj k utrpení (vnitřní svoboda)."],
+[7,"Jak se humanistická psychologie projevuje v moderním školství?",["Učitel je průvodce a podporuje vnitřní motivaci","Učení probíhá pouze přes odměny a tresty","Důraz je kladen na memorování a dril","Učitel a žák jsou přísně odděleni"],"Humanistický přístup podporuje vnitřní motivaci."],
+[7,"Pro který směr položila humanistická psychologie základ?",["Pro pozitivní psychologii","Pro behaviorismus","Pro psychoanalýzu","Pro strukturalismus"],"Pozitivní psychologie zkoumá silné stránky a duševní pohodu."],
+[7,"Co humanistická psychologie zkoumá místo hledání poruch?",["Štěstí, smysl a lidský potenciál","Pouze pozorovatelné chování","Nevědomé konflikty","Reakční čas"],"Posun „od léčby nemocí k rozvoji zdraví“."],
+// ---- Současná psychologie ----
+[8,"Co zkoumá kognitivní psychologie?",["Vnímání, paměť a rozhodování","Pouze vnější pozorovatelné chování","Nevědomé pudy a konflikty","Vliv tělesných šťáv na povahu"],"Kognice = poznávání: pozornost, paměť, jazyk, myšlení, rozhodování."],
+[8,"Jak funguje paměť podle současné psychologie?",["Aktivně rekonstruuje zkušenosti","Funguje jako přesná videokamera","Ukládá jen to, co se naučíme nazpaměť","Je uložena v jednom místě mozku"],"Vzpomínky se při vybavování skládají znovu, proto mohou být zkreslené."],
+[8,"Co platí o pozornosti?",["Má omezenou kapacitu","Má neomezenou kapacitu","Funguje jen ve spánku","Vnímá vše stejně silně"],"Proto nás např. rozptylují notifikace."],
+[8,"Co kombinuje myšlení a rozhodování?",["Rychlou intuici a pomalé přemýšlení","Jen chladné logické uvažování","Jen emoce a momentální náladu","Jen naučené reflexy a návyky"],"Rozhodujeme se rychle a intuitivně i pomalu a uváženě."],
+[8,"Co sleduje metoda fMRI?",["Změny okysličení krve v mozku","Elektrický odpor kůže na prstech","Přímo obsah myšlenek člověka","Rychlost reakce v milisekundách"],"fMRI = funkční magnetická rezonance."],
+[8,"Jak podle neurověd vznikají psychické funkce?",["Spoluprací více oblastí mozku","V jednom centru mozku","Pouze v srdci","Nezávisle na mozku"],"Psychika není „na jednom místě“ – funkce vznikají v propojených sítích."],
+[8,"Co zkoumá pozitivní psychologie?",["Silné stránky a podmínky dobrého života","Pouze duševní poruchy a jejich léčbu","Podmíněné reflexy a návyky","Nevědomé konflikty z dětství"],"Pozitivní psychologie se zaměřuje na well-being."],
+[8,"Co je flow?",["Ponoření do činnosti, kdy výzva odpovídá schopnostem","Schopnost přizpůsobit se zátěži a znovu se zvednout","Strach, že nám na sítích něco důležitého uniká","Šikana a ponižování v online prostředí"],"Ve flow člověk zapomíná na čas, úkol není ani moc lehký, ani moc těžký."],
+[8,"Co je resilience?",["Schopnost přizpůsobit se zátěži","Hluboké ponoření do činnosti","Strach z promeškání novinek","Rychlé intuitivní rozhodování"],"Resilience = psychická odolnost."],
+[8,"Co zkoumá kyberpsychologie?",["Vliv digitálního prostředí","Činnost mozku pomocí fMRI","Vývoj dítěte v děloze","Antické představy o duši"],"Online chování a identita, sociální sítě, hry, VR, notifikace, kyberšikana."],
+[8,"Co znamená zkratka FOMO?",["Strach, že nám něco uniká","Šikana v online prostředí","Hluboké soustředění","Závislost na hrách"],"FOMO = fear of missing out."],
+[8,"Na čem podle současné psychologie závisí vliv sociálních sítí na duševní pohodu?",["Na způsobu používání","Pouze na počtu hodin denně","Pouze na věku uživatele","Na psychiku nemají vliv"],"Důležitý je kontakt, kontext a důsledek, ne jen čas."],
+[8,"Kdy proběhl tzv. kognitivní obrat v psychologii?",["V 50. a 60. letech 20. století","V roce 1879","Na začátku 20. století","V 18. století"],"Psychologové znovu začali zkoumat pozornost, paměť, jazyk a rozhodování."],
+[8,"Kdo ukázal význam observačního učení (učení pozorováním druhých)?",["Albert Bandura","B. F. Skinner","Jean Piaget","Ulric Neisser"],"Bandura – sociálně-kognitivní přístup."],
+[8,"Co zdůrazňoval Lev Vygotskij?",["Roli sociální interakce, jazyka a kultury","Vývojová stadia nezávislá na okolí","Podmiňování strachu u malých dětí","Hierarchii potřeb od tělesných po seberealizaci"],"Vygotskij (1896–1934) – myšlení se rozvíjí ve vztazích s druhými."],
+[8,"Co je problém replikovatelnosti?",["Zda lze výsledky studií opakovaně potvrdit","Neschopnost zapamatovat si nová slova","Opakování stejné otázky v jednom testu","Kopírování cizích prací bez citace"],"Současná psychologie dbá na metodologickou kvalitu a ověřování výsledků."],
+// ---- Prenatální období a porod ----
+[9,"Jak dlouho přibližně trvá prenatální období?",["Asi 40 týdnů","Asi 28 týdnů","Asi 12 měsíců","Asi 20 týdnů"],"Od početí do porodu přibližně 40 týdnů."],
+[9,"Na které tři fáze se dělí prenatální vývoj?",["Germinální, embryonální, fetální","Senzomotorickou, předoperační, operační","Orální, anální, falickou","Novorozeneckou, kojeneckou, batolecí"],"Germinální (1.–2. týden), embryonální (3.–12.), fetální (do porodu)."],
+[9,"Co se děje v germinální fázi?",["Vzniká buňka, dělí se a uhnízdí v děloze","Zakládají se a tvoří všechny základní orgány","Plod roste a začíná pohybovat končetinami","Dítě začíná slyšet hlas matky a reagovat"],"Germinální fáze trvá první 2 týdny, uhnízdění nastává asi po týdnu."],
+[9,"Ve které fázi je plod nejcitlivější na vnější vlivy (alkohol, kouření, stres)?",["V embryonální fázi","V germinální fázi","Ve fetální fázi","Až po porodu"],"V embryonální fázi (3.–12. týden) se zakládají a tvoří orgány."],
+[9,"Co je typické pro fetální fázi?",["Růst a zrání orgánů, pohyby končetin","Zakládání a tvorba základních orgánů","Uhnízdění buňky ve stěně dělohy","Vznik buňky spojením vajíčka a spermie"],"Fetální období trvá od 9.–12. týdne do porodu."],
+[9,"Jak působí silný stres matky na plod?",["Kortizol prochází placentou a plod je neklidný","Plod stres matky nijak nevnímá ani nepociťuje","Stres matky urychluje a zlepšuje vývoj mozku","Stres matky ovlivní dítě až po porodu"],"Zvyšuje se riziko špatného spánku, úzkostí či ADHD u novorozence."],
+[9,"Jak se jmenuje stresový hormon, který prochází placentou?",["Kortizol","Oxytocin","Inzulín","Melatonin"],"Kortizol – hormon stresu."],
+[9,"Co je FAS?",["Fetální alkoholový syndrom","Fáze aktivního spánku plodu","Fyziologický adaptační stav","Forma separační úzkosti"],"FAS vede k poškození mozku, nižšímu IQ a poruchám chování."],
+[9,"Co se označuje jako porodní trauma?",["Smyslový šok dítěte při narození","Zranění matky během porodu","Strach dítěte z cizích lidí","Odmítnutí kojení po porodu"],"Narození je pro dítě velký smyslový šok."],
+[9,"Co je bonding?",["Kontakt kůže na kůži po porodu","Spojení vajíčka a spermie","Uhnízdění buňky v děloze","Strach z odloučení od matky"],"Bonding zklidňuje novorozence a buduje citovou vazbu."],
+[9,"Který psycholog je spojován s teorií citové vazby (attachmentu)?",["John Bowlby","Jean Piaget","Erik Erikson","B. F. Skinner"],"Podle Bowlbyho raný kontakt buduje bezpečnou citovou vazbu."],
+[9,"Co vnímá dítě ještě před narozením?",["Hlas matky a zvuky zvenčí","Nic, smysly fungují až po porodu","Pouze světlo a tmu","Pouze chuť sladkého"],"Plod slyší a reaguje například pohybem."],
+[9,"Co může narušit citové pouto mezi matkou a dítětem už v těhotenství?",["Vnitřní odmítání těhotenství","Zpívání dítěti","Klidný životní styl","Pravidelný pohyb matky"],"Psychický stav matky ovlivňuje vztah k dítěti."],
+[9,"Proč je prenatální období důležité?",["Formuje se povaha a zvládání stresu","Dítě se v něm učí první slova","Dítě se v něm učí chodit","Vytváří se v něm první přátelství"],"Už v děloze se formuje základ povahy a zvládání stresu."],
+// ---- Kojenecký věk ----
+[10,"Kdy začíná a končí kojenecký věk?",["Od 28. dne do konce 1. roku","Od narození do 6. měsíce","Od 1. do 3. roku života","Od 6. měsíce do 2. roku"],"Navazuje na novorozenecké období."],
+[10,"Čím je kojenecký věk výjimečný?",["Nejrychlejší růst v celém životě","Dítě v něm nastupuje do školy","Dítě v něm prochází obdobím vzdoru","Vývoj se v něm výrazně zpomaluje"],"Za jediný rok se z pasivního novorozence stává pohybující se jedinec, který rozumí řeči."],
+[10,"Kdy se dítě obvykle začíná přetáčet?",["Ve 4.–6. měsíci","V 1.–2. měsíci","V 10.–12. měsíci","Ve 2. roce"],"Koordinace trupu a břišních svalů umožní rotaci z bříška na záda."],
+[10,"Kdy dítě obvykle začíná lézt?",["V 7.–9. měsíci","Ve 4.–6. měsíci","Ve 12.–15. měsíci","V 2. měsíci"],"Lezení je důležité pro propojení mozkových hemisfér a zpevnění páteře."],
+[10,"Proč je důležité lezení po čtyřech?",["Propojuje hemisféry a zpevňuje páteř","Rozvíjí řeč a první slova dítěte","Učí dítě rozlišovat základní barvy","Zabraňuje vzniku separační úzkosti"],"Střídavý křížový pohyb končetin."],
+[10,"Kdy dělá dítě obvykle první kroky?",["V 10.–12. měsíci","Ve 4.–6. měsíci","Ve 2. roce","Ve 3. roce"],"Na konci 1. roku – nejdřív u nábytku, pak samostatně."],
+[10,"Který smysl je u kojence výborně vyvinutý už od narození?",["Sluch","Zrak","Čich","Rovnováha"],"Dítě preferuje lidský hlas, zejména matčin."],
+[10,"Jakou chuť kojenec přirozeně preferuje?",["Sladkou","Hořkou","Kyselou","Slanou"],"Sladká chuť odpovídá mateřskému mléku."],
+[10,"Jak kojenec nejčastěji zkoumá předměty?",["Rukama i ústy","Pouze zrakem","Pouze sluchem","Hlavně čichem"],"Hmat je primární nástroj poznávání."],
+[10,"Kdy se objevuje první sociální úsměv?",["V 6.–8. týdnu","Hned po porodu","V 6. měsíci","Na konci 1. roku"],"Změna od reflexního úsměvu k cílené reakci na obličej a hlas."],
+[10,"Co je separační úzkost?",["Strach z cizích a z odloučení od matky","Strach ze tmy a příšer u předškoláků","Vztek a vzdor v období „Já sám“","Neklid plodu kvůli stresu matky"],"Je to přirozený ukazatel, že dítě rozlišuje známé a cizí osoby."],
+[10,"Co podle Eriksona získává dítě v 1. roce života?",["Základní důvěru, nebo nedůvěru","Pocit studu, nebo pochybnosti","Vlastní identitu, nebo zmatek","Pracovitost, nebo méněcennost"],"Při naplňování potřeb vzniká základní důvěra."],
+[10,"Kolik etap má Eriksonova teorie psychosociálního vývoje?",["8 etap od narození do smrti","3 etapy do dospělosti","4 etapy dětství","5 psychosexuálních stadií"],"Erik Erikson – americký vývojový psycholog a psychoanalytik."],
+[10,"Co je žvatlání?",["Řetězení slabik (ba-ba, ma-ma)","Hrdelní zvuky od 2. měsíce","První smysluplná slova","Dvouslovná spojení (máma pryč)"],"Broukání (hrdelní zvuky) přichází dřív, od 2. měsíce."],
+[10,"Kolik smysluplných slov používá dítě na konci 1. roku?",["Asi 1–3","Asi 50","Žádné, mluví až ve 3 letech","Celé věty"],"Pasivní slovní zásoba (porozumění) je ale širší."],
+[10,"Jak Piaget nazval stadium kognitivního vývoje kojence?",["Senzomotorické","Předoperační","Konkrétních operací","Formálních operací"],"Poznávání světa spojováním smyslových vjemů a pohybu."],
+[10,"Co je stálost (konstanta) objektu?",["Ví, že předmět existuje, i když ho nevidí","Pozná se v zrcadle jako samostatná osoba","Rozlišuje základní barvy a tvary","Udrží předmět v ruce a přendá ho"],"Objevuje se kolem 8.–9. měsíce."],
+// ---- Batolecí věk ----
+[11,"Jak dlouho trvá batolecí věk?",["Od 1. do 3. roku","Od narození do 1. roku","Od 3. do 6. roku","Od 6. do 11. roku"],"Navazuje na kojenecké období."],
+[11,"Kdy si dítě obvykle osvojí samostatnou chůzi?",["Ve 12.–15. měsíci","V 7.–9. měsíci","Ve 2,5 roku","Ve 4.–6. měsíci"],"Potom přichází běh, skákání a chůze do schodů."],
+[11,"Co patří k jemné motorice batolete?",["Jezení lžičkou, stavění kostek, čmárání","Běh, skákání a chůze do schodů","Chůze do schodů a lezení po žebříku","Lezení po čtyřech a přetáčení"],"Jemná motorika = přesné pohyby rukou a prstů."],
+[11,"Co patří k hrubé motorice?",["Chůze, běh, skákání","Čmárání pastelkou","Jezení lžičkou","Navlékání korálků"],"Hrubá motorika = velké pohyby těla."],
+[11,"Jak vypadá řeč dítěte ve 2. roce?",["Dvouslovná spojení, např. „máma pryč“","Pouze broukání","Rozvité věty a otázky „proč?“","Plynulé vyprávění příběhů"],"1. rok – jednotlivá slova, 2. rok – dvouslovná spojení, 3. rok – rozvité věty."],
+[11,"Co je typické pro řeč ve 3. roce?",["Rozvité věty a otázky „proč?“","Pouze jednotlivá slova","Žvatlání slabik","Čtení a psaní slov"],"Nastupuje první otázkový věk."],
+[11,"Jakou chybu v řeči dělají batolata často?",["Pletou si rody","Nepoužívají slovesa","Mluví jen ve třetí osobě množného čísla","Neumí vyslovit samohlásky"],"Zajímavost z referátu: batolata si často pletou rody."],
+[11,"Co je typické pro období vzdoru?",["Snaha o samostatnost, vztek a vzdor","Strach z cizích lidí a odloučení","Hluboký a dlouhý spánek","Velký zájem o čtení a písmena"],"Vztek a vzdor jsou běžnou součástí vývoje."],
+[11,"Kolem kolikátého měsíce dítě rozpozná vlastní odraz v zrcadle?",["Kolem 18. měsíce","Kolem 6. měsíce","Kolem 9. měsíce","Kolem 4 let"],"Je to známka rozvoje sebeuvědomění."],
+[11,"Které složité emoce se objevují v batolecím věku?",["Pýcha, stud a vina","Pouze radost a strach","Nostalgie a melancholie","Žádné, emoce se rozvíjejí až ve škole"],"Batole začíná prožívat první složité (sebehodnoticí) emoce."],
+[11,"Co je typické pro sociální vývoj batolete?",["První kontakt s vrstevníky a napodobování","Pevná přátelství na celý život","Plné pochopení, proč se má dělit","Zájem o skupinové soutěže a pravidla"],"Batolata zatím nechápou, proč se musí dělit."],
+[11,"Co vyjadřují výroky batolete „Já“ a „To je můj“?",["Chápání vlastnictví a hranic","Egocentrismus předškoláka","Separační úzkost","Stálost objektu"],"Sebeuvědomění a rozvoj osobnosti."],
+[11,"Proč je batolecí věk důležitý pro budoucnost?",["Je klíčový pro budoucí sebedůvěru","Dítě se v něm naučí číst a psát","Rozhoduje o budoucím povolání","Ukončuje se v něm vývoj mozku"],"Závěr referátu o batolecím věku."],
+// ---- Předškolní věk ----
+[12,"Ve kterém věku probíhá předškolní období?",["Asi 3–6 let","Asi 1–3 roky","Asi 6–11 let","Asi 0–1 rok"],"Předškolní věk je mezi raným dětstvím a nástupem do školy."],
+[12,"Kdo založil první mateřskou školu?",["Friedrich Fröbel","Maria Montessori","Jean Piaget","J. A. Komenský"],"Německý pedagog Fröbel založil první mateřskou školu roku 1837."],
+[12,"Ve kterém roce založil Fröbel první mateřskou školu?",["1837","1879","1900","1952"],"Fröbel (1782–1852) založil první MŠ roku 1837."],
+[12,"Co Fröbel považoval za nejdůležitější prostředek učení dítěte?",["Hru","Dril a opakování","Tresty a odměny","Čtení knih"],"Využíval stavebnice, kostky a další pomůcky."],
+[12,"Jak Piaget nazval období vývoje myšlení mezi 2. a 7. rokem?",["Předoperační stadium","Senzomotorické stadium","Stadium konkrétních operací","Stadium formálních operací"],"V předoperačním stadiu se rozvíjí řeč, představivost a myšlení."],
+[12,"Co znamená egocentrismus u předškolního dítěte?",["Potíže představit si pohled druhého","Sobeckost a záměrné ubližování druhým","Strach z odloučení od rodičů","Neschopnost pojmenovat vlastní emoce"],"Nejde o sobectví – dítě zatím neumí vidět věc očima druhého."],
+[12,"Dítě použije kostku jako telefon. Co tím rozvíjí?",["Představivost a myšlení","Hrubou motoriku","Stálost objektu","Separační úzkost"],"Symbolická hra – jedna věc zastupuje jinou."],
+[12,"Které otázky jsou typické pro předškoláka?",["„Proč?“ a „jak?“","„Kdy?“ a „kolik stojí?“","Žádné, předškolák se neptá","Pouze „co je to?“"],"Otázky pomáhají dítěti poznávat svět."],
+[12,"Co je jemná motorika?",["Kreslení, stříhání, modelování","Běhání, skákání a lezení","Házení a chytání míče","Jízda na kole a koloběžce"],"Hrubá motorika = větší pohyby těla."],
+[12,"Která činnost patří k hrubé motorice?",["Házení a chytání míče","Stříhání nůžkami","Kreslení","Modelování"],"Hrubá motorika: běhání, skákání, lezení, házení."],
+[12,"Co je námětová hra?",["Hra na rodinu, obchod či doktora","Hra podle pravidel se skóre","Samostatné skládání puzzle","Počítačová hra na tabletu"],"Napodobováním dospělých se dítě učí."],
+[12,"Co je empatie?",["Schopnost vnímat, jak se cítí druzí","Potíže vidět věc očima druhého","Strach z cizích lidí","Snaha dělat vše sám"],"Empatie se v předškolním věku rozvíjí."],
+[12,"Co dítěti poskytuje rodina?",["Citové zázemí a vzor chování","Hlavně kontakt s vrstevníky","Hlavně pravidla kolektivu","Pouze vzdělání"],"Mateřská škola podporuje samostatnost, kontakt s vrstevníky a pravidla."],
+[12,"Co podporuje mateřská škola?",["Samostatnost, vrstevníky a pravidla","Hlavně čtení, psaní a počítání","Pouze hrubou motoriku a sport","Odloučení dítěte od rodiny"],"MŠ: samostatnost, vrstevníci, pravidla."],
+[12,"Co platí o tempu vývoje předškoláků?",["Každé dítě má vlastní tempo","Všechny děti se vyvíjejí stejně","Opoždění vždy znamená poruchu","Tempo určuje mateřská škola"],"Rozdíly mezi dětmi samy o sobě nemusí znamenat problém."],
+// ---- Mladší školní věk ----
+[13,"V jakém věku probíhá mladší školní věk?",["Přibližně 6–11 let","Přibližně 3–6 let","Přibližně 1–3 roky","Přibližně 12–15 let"],"Začíná nástupem na ZŠ a končí s prvním stupněm."],
+[13,"Co se stává hlavní činností v mladším školním věku?",["Učení, hra je ale stále důležitá","Hra, učení ještě nehraje roli","Práce a pomoc v domácnosti","Sport a soutěžení s vrstevníky"],"Dítě si zvyká na nové prostředí, povinnosti a pravidla."],
+[13,"Co je typické pro tělesný vývoj v mladším školním věku?",["Mění se mléčné zuby za stálé","Dítě se teprve učí chodit","Dítě se poprvé pozná v zrcadle","U všech dětí začíná puberta"],"Dítě roste a sílí; důležitý je spánek, pohyb a strava."],
+[13,"Co se výrazně rozvíjí v rozumovém vývoji mladšího školáka?",["Myšlení a paměť – čtení, psaní, počítání","Hlavně hrubá motorika a lezení","Separační úzkost a strach z cizích","Senzomotorické poznávání ústy"],"Zlepšuje se i soustředění a schopnost plánovat."],
+[13,"Co je typické pro emoční vývoj mladšího školáka?",["Radost z úspěchu i strach z neúspěchu","Období vzdoru a heslo „Já sám“","Strach z cizích lidí a odloučení","První sociální úsměv na obličej"],"Dítě se učí zvládat zklamání a konflikty a roste jeho sebevědomí."],
+[13,"Kdo byla Maria Montessori?",["Italská pedagožka, autorka Montessori pedagogiky","Německá zakladatelka první mateřské školy","Švýcarská vývojová psycholožka","Americká psychoanalytička"],"Maria Montessori (1870–1952)."],
+[13,"Jaký koncept navrhla Montessori pro děti mladšího školního věku?",["Kosmickou výchovu","Logoterapii","Námětovou hru","Klient-centrickou terapii"],"Využila velké představivosti dětí a jejich otázek „jak a proč“."],
+[13,"Čeho Montessori využila u dětí mladšího školního věku?",["Velké představivosti a otázek „jak a proč“","Strachu z trestu a potřeby poslušnosti","Separační úzkosti a vazby na matku","Egocentrismu a neschopnosti spolupráce"],"Na tom stavěla kosmickou výchovu."],
+[13,"Co má podle referátu zásadní vliv na vývoj mladšího školáka?",["Škola a rodina","Pouze vrstevníci","Pouze média","Pouze genetika"],"Dítě se učí samostatnosti a zodpovědnosti."],
+[13,"Co postupně zvládá dítě v mladším školním věku?",["Plánovat a řešit jednoduché problémy","Abstraktní filozofické úvahy","Samostatně se živit","Teprve první slova"],"Zlepšuje se i schopnost soustředění."],
+];
+
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LETTERS=['A','B','C','D'];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+// stabilní ID otázky podle textu
+const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36);};
+const ITEMS=Q.map(([t,q,a,e])=>({id:hash(q),t,q,a,e}));
+const topicName=id=>TOPICS.find(t=>t.id===id).name;
+
+/* ---------- uložení ---------- */
+const LS='psy-quiz-v1';
+let DB={h:{},sel:null,count:20};
+try{Object.assign(DB,JSON.parse(localStorage.getItem(LS))||{});}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}};
+const note=(it,ok)=>{DB.h[it.id]=((DB.h[it.id]||'')+(ok?'1':'0')).slice(-3);save();};
+const isWeak=it=>{const h=DB.h[it.id];return !!h&&h.endsWith('0');};
+const isKnown=it=>{const h=DB.h[it.id];return !!h&&h.endsWith('1');};
+let SEL=new Set(DB.sel||TOPICS.map(t=>t.id));
+
+/* ---------- motiv ---------- */
+const themePref=()=>{try{return localStorage.getItem('psy-theme')||'system';}catch(e){return 'system';}};
+function applyTheme(p){try{localStorage.setItem('psy-theme',p);}catch(e){}
+  const d=p==='dark'||(p==='system'&&!matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.setAttribute('data-theme',d?'dark':'light');paintTheme();}
+function paintTheme(){$('#theme-btn').textContent={system:'Motiv: auto',dark:'Motiv: tmavý',light:'Motiv: světlý'}[themePref()];}
+$('#theme-btn').onclick=()=>{const o=['system','dark','light'];applyTheme(o[(o.indexOf(themePref())+1)%3]);};
+paintTheme();
+
+/* ---------- domů ---------- */
+let S=null;
+function setProg(show){$('#tb-prog').classList.toggle('hidden',!show);$('#tb-sp').classList.toggle('hidden',show);}
+function home(){
+  S=null;setProg(false);
+  const total=ITEMS.length,known=ITEMS.filter(isKnown).length,weak=ITEMS.filter(isWeak).length;
+  const check='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+  let h=`<div class="hero"><h1>Procvičování – psychologie</h1>
+  <p>Otázky s výběrem A–D ze všech referátů. Vyber témata, počet otázek a jdi na to. Odpovídat můžeš i klávesami 1–4 nebo A–D, další otázka je Enter.</p></div>
+  <div class="stats"><div class="panel stat"><b>${total}</b><span>otázek celkem</span></div>
+  <div class="panel stat"><b style="color:var(--good)">${known}</b><span>naposledy správně</span></div>
+  <div class="panel stat"><b style="color:var(--bad)">${weak}</b><span>k zopakování</span></div></div>`;
+  const counts=[10,20,40,0];
+  h+=`<section class="panel setup">
+    <div class="row wrap"><label>Počet otázek</label><div class="seg" id="seg">${counts.map(c=>`<button data-c="${c}" class="${DB.count===c?'on':''}">${c||'Vše'}</button>`).join('')}</div></div>
+    <div class="row wrap"><span class="small muted" id="pool-info"></span>
+      <div class="row wrap"><button class="btn" id="weak-btn">Opakovat chyby</button><button class="btn primary lg" id="start-btn">Začít</button></div></div>
+  </section>`;
+  for(const b of [1,2]){
+    const ts=TOPICS.filter(t=>t.blok===b);
+    const allOn=ts.every(t=>SEL.has(t.id));
+    h+=`<section class="panel blok"><div class="blok-h"><h2>${BLOKY[b]}</h2><span class="sp"></span>
+      <button class="btn ghost sm" data-blok="${b}">${allOn?'Zrušit vše':'Vybrat vše'}</button></div>`;
+    for(const t of ts){
+      const its=ITEMS.filter(i=>i.t===t.id),k=its.filter(isKnown).length;
+      h+=`<div class="topic" role="checkbox" tabindex="0" aria-checked="${SEL.has(t.id)}" data-t="${t.id}">
+        <span class="check">${check}</span>
+        <span><div class="t-name">${t.id}. ${esc(t.name)}</div><div class="t-sub">${its.length} otázek</div></span>
+        <span class="t-prog"><span class="num">${k}/${its.length}</span><div class="meter good"><div style="width:${its.length?k/its.length*100:0}%"></div></div></span></div>`;
+    }
+    h+=`</section>`;
+  }
+  $('#content').innerHTML=h;
+  document.querySelectorAll('.topic').forEach(el=>{
+    const tog=()=>{const id=+el.dataset.t;SEL.has(id)?SEL.delete(id):SEL.add(id);DB.sel=[...SEL];save();home();};
+    el.onclick=tog;el.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog();}};
+  });
+  document.querySelectorAll('[data-blok]').forEach(b=>b.onclick=()=>{
+    const ts=TOPICS.filter(t=>t.blok==b.dataset.blok);const allOn=ts.every(t=>SEL.has(t.id));
+    ts.forEach(t=>allOn?SEL.delete(t.id):SEL.add(t.id));DB.sel=[...SEL];save();home();});
+  document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{DB.count=+b.dataset.c;save();home();});
+  const pool=ITEMS.filter(i=>SEL.has(i.t)),wpool=pool.filter(isWeak);
+  const n=DB.count?Math.min(DB.count,pool.length):pool.length;
+  $('#pool-info').textContent=pool.length?`${n} z ${pool.length} otázek ve vybraných tématech`:'Vyber aspoň jedno téma.';
+  $('#start-btn').disabled=!pool.length;
+  $('#weak-btn').disabled=!wpool.length;
+  $('#weak-btn').textContent=`Opakovat chyby (${wpool.length})`;
+  $('#start-btn').onclick=()=>start(shuffle(pool).slice(0,n));
+  $('#weak-btn').onclick=()=>start(shuffle(wpool));
+}
+
+/* ---------- kvíz ---------- */
+function start(list){
+  S={list:list.map(it=>({it,opts:shuffle(it.a.map((t,i)=>({t,ok:i===0})))})),i:0,right:0,wrong:[],answered:false};
+  question();window.scrollTo(0,0);
+}
+function paintProg(){setProg(true);$('#tb-count').textContent=`${S.i+1} / ${S.list.length} · ${S.right} ✓`;
+  $('#tb-bar').style.width=`${(S.i+(S.answered?1:0))/S.list.length*100}%`;}
+function question(){
+  S.answered=false;const {it,opts}=S.list[S.i];paintProg();
+  $('#content').innerHTML=`<article class="panel q-card">
+    <div class="q-meta"><span class="badge">${it.t}. ${esc(topicName(it.t))}</span></div>
+    <div class="q-text">${esc(it.q)}</div>
+    <div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="L">${LETTERS[i]}</span><span class="T">${esc(o.t)}</span></button>`).join('')}</div>
+    <div id="fb"></div>
+    <div class="q-actions"><span class="hint">1–4 / A–D</span><button class="btn ghost" id="skip">Ukončit</button></div>
+  </article>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  $('#skip').onclick=finish;
+}
+function answer(i){
+  if(S.answered)return;S.answered=true;
+  const cur=S.list[S.i],ok=cur.opts[i].ok;cur.pick=i;
+  if(ok)S.right++;else S.wrong.push(cur);
+  note(cur.it,ok);
+  document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;
+    if(cur.opts[j].ok)b.classList.add('right');else if(j===i)b.classList.add('wrong');else b.classList.add('dim');});
+  const correct=cur.opts.find(o=>o.ok).t;
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Správně!':'Špatně – správně je: '+esc(correct)}</b><span class="muted">${esc(cur.it.e)}</span></div>`;
+  const last=S.i+1>=S.list.length;
+  $('.q-actions').innerHTML=`<span class="hint">Enter</span><button class="btn primary" id="next">${last?'Výsledky':'Další'}</button>`;
+  $('#next').onclick=next;$('#next').focus({preventScroll:true});
+  paintProg();
+}
+function next(){S.i++;if(S.i>=S.list.length)finish();else{question();window.scrollTo({top:0});}}
+function finish(){
+  const done=S.list.filter(x=>x.pick!==undefined).length;
+  if(!done){home();return;}
+  setProg(false);
+  const pct=Math.round(S.right/done*100);
+  const msg=pct>=90?'Výborně, tohle umíš.':pct>=70?'Dobrá práce, ještě pár chyb.':pct>=50?'Napůl hotovo – zopakuj chyby.':'Chce to ještě procvičit.';
+  let h=`<section class="panel result-top"><div class="big" style="color:${pct>=70?'var(--good)':pct>=50?'var(--warn)':'var(--bad)'}">${pct} %</div>
+    <p style="margin-top:.6rem;font-weight:600">${msg}</p>
+    <p class="muted small" style="margin-top:.2rem">${S.right} správně z ${done}${done<S.list.length?` (ukončeno po ${done} z ${S.list.length})`:''}</p>
+    <div class="row wrap" style="justify-content:center;margin-top:1.1rem">
+      ${S.wrong.length?`<button class="btn primary" id="redo">Zopakovat chyby (${S.wrong.length})</button>`:''}
+      <button class="btn" id="again">Nové kolo</button><button class="btn ghost" id="back">Domů</button></div></section>`;
+  if(S.wrong.length){
+    h+=`<section class="panel review"><div class="blok-h"><h2>Chyby</h2></div>${S.wrong.map(x=>`<div class="rv">
+      <div class="rq">${esc(x.it.q)}</div>
+      <div class="ra no">${esc(x.opts[x.pick].t)}</div>
+      <div class="ra ok">✓ ${esc(x.it.a[0])}</div>
+      <div class="re">${esc(x.it.e)}</div></div>`).join('')}</section>`;
+  }
+  $('#content').innerHTML=h;window.scrollTo(0,0);
+  const wrongItems=S.wrong.map(x=>x.it);
+  if($('#redo'))$('#redo').onclick=()=>start(shuffle(wrongItems));
+  $('#again').onclick=()=>{home();$('#start-btn').click();};
+  $('#back').onclick=home;
+  S=null;
+}
+
+document.addEventListener('keydown',e=>{
+  if(!S||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(!S.answered){const m={'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3}[k];if(m!==undefined){e.preventDefault();answer(m);}}
+  else if(k==='enter'||k===' '){e.preventDefault();next();}
+});
+$('#home-btn').onclick=()=>{if(S&&S.i>0&&!confirm('Ukončit rozpracované kolo?'))return;home();};
+home();
+</script>
+</body>
+</html>
